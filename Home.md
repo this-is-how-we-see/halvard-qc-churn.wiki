@@ -1,1 +1,68 @@
-Welcome to the halvard-qc-churn wiki!
+# The decisions
+
+The walkthrough video follows this page. Each line is a call I made and where the evidence is. The submission is [PR #1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1).
+
+## What counts
+
+- **Lost means `churned`.** Nine sites on notice have not reached their renewal, so they are reported apart. Five of the nine ran the affected firmware. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541824), [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md)
+- **90 days before each site's decision.** Halvard pulled a year. Each site is measured over the same window, so nothing after its decision leaks in. 65 sites with less history are outside the 431. → [README, data handling](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#how-the-data-was-handled), [site_renewal.sql](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541808)
+- **1,561 duplicate runs, one copy kept.** Each pair is identical in all nine columns. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541803), [checks.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/checks.md)
+- **QC rates use firmware 4.0.0 and later.** The data dictionary says older firmware logged a skipped QC step as a fail. The older runs stay in the data and out of the rates. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541812)
+
+## Firmware, not a bad lot
+
+- **My first suspect was a control lot.** The pack has no lot numbers, so the test uses the one thing a lot problem must follow: calendar time. → [analysis.py, Part A](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/src/analysis.py)
+- **Three tests, one answer.** Adding the calendar month to a model that already has firmware changes nothing (p = 0.91). Affected and unaffected instruments in the same weeks differ. Each instrument's failures start when it installs 4.1.0 and stop when it installs 4.1.2, whatever the date: 27% before, 4% after, across 361 instruments. → [lot_test_event_time.png](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/figures/lot_test_event_time.png), [stats.json](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
+- **Only the HX-200.** The HX-200 Plus ran IA-Panel-3 at about 4% on the same firmware, so release testing most likely missed that one combination. → [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md)
+
+## The signal was there
+
+![Failures, tickets and lost renewals by week](https://raw.githubusercontent.com/this-is-how-we-see/halvard-qc-churn/analysis/output/figures/visible_before_fixed.png)
+
+- **Zero QC rejection tickets before 4.1.0.** In the 2 months before the release, Halvard logged 600 support tickets and none about QC rejection. Then 71 came in, all from sites that ran the affected firmware, the first 14 days after release. → [tickets_by_month.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/tickets_by_month.csv)
+- **Telemetry showed it clearly 19 days after release.** The fix shipped 116 days after that, and 23 of the 35 lost sites decided before the fix existed. 49 HX-200s still listed 4.1.0 at the extract date. → [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md), [stats.json](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
+- **An aside from a previous employer.** There, every support ticket was linked to a bug report, and every bug to a story and an epic, so a cluster of tickets became one defect record. Halvard's tickets carry no link to a firmware version, so 71 tickets stayed 71 tickets. That link would not have found the cause, which sits in firmware, but it would have shown one defect in the first week.
+
+## The effect and its size
+
+- **Exposure is what a site ran, not its QC rate.** A site that ran IA-Panel-3 on an HX-200 on 4.1.0 or 4.1.1 in its window counts as exposed. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541820)
+- **25.7% against 10.8%.** With region, segment, tier and run volume held equal, 2.3 times the odds, p = 0.005. → [regression_main.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/regression_main.csv)
+- **App use and tickets stay out of the main model.** Both sit on the path from a QC failure to a lost renewal. The gap holds inside each third of app use (pooled odds 1.8, p = 0.04). → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541823), [churn_by_exposure_and_app_use.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/churn_by_exposure_and_app_use.csv)
+- **The cost is priced three ways.** About 20 more lost sites than normal, worth $125,000 to $135,000 in ARR depending on which sites you price them at. → [stats.json, excess_arr_range](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
+- **Normal churn is an estimate.** 10.8% from the 295 unexposed sites, likely 8% to 15%, from one renewal cycle. → [churn_vs_baseline_limits.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/churn_vs_baseline_limits.csv)
+- **A QC threshold works where a straight line did not.** Sites above 5% QC failure churned at 23% against 12%. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541827)
+
+## Where it hurt
+
+![Churn by region and lab type](https://raw.githubusercontent.com/this-is-how-we-see/halvard-qc-churn/analysis/output/figures/lost_by_region_and_lab.png)
+
+- **Europe, and European research labs.** 41% against 16% for direct sites (p = 0.002). European research labs that ran it: 14 of 19 lost, against 4 of 18 (p = 0.003). NA-East shows no difference, 11% against 13%. → [churn_by_exposure_region_segment.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/churn_by_exposure_region_segment.csv)
+- **Slower European support is real, but not shown to be the cause.** QC tickets waited 22.8 hours against 6.2 for a first response. Churned sites that filed a ticket did not wait longer, so we need more data before blaming the distributor. → [first_response_by_channel.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/first_response_by_channel.csv), [eu_support_churn.png](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/figures/eu_support_churn.png)
+- **About 80 sites is the smallest group worth a rate.** A power calculation, not a guess: 82 sites to see churn at double normal. Every region-by-lab-type cell is under that, so the map prints one rate, the one with a test behind it. → [min_group_size.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/min_group_size.csv)
+
+## What to build
+
+- **QC alerting belongs in every tier.** The defect was Halvard's to catch, so the warning cannot depend on what a site pays. A Plus-only alert would also have missed 28 of the 35 lost sites, and only 5 of the 35 filed a QC ticket before deciding. → [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md), [PROPOSAL](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/PROPOSAL.md)
+- **The fleet QC view comes first.** Failure rate by firmware, model and assay, rolling 7 days. Backtested on last year's data it flags 4.1.0 10 days after release, and it holds the flag on 390 of the 399 days the defect was live. → [BACKLOG_001](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/BACKLOG_001.md), [monitor_backtest_flags.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/monitor_backtest_flags.csv)
+- **The flag rules are sensitive on purpose.** Under 10 runs, any failure flags. No p-values in the rules. About 4 other flags a week is the price, and the pull request lists them. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541830)
+- **Then hold and rollback, instrument simulators, and a monthly churn check.** 238 of 240 hours. The view comes first if the quarter runs short. → [PROPOSAL](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/PROPOSAL.md)
+
+## Marcus's two asks
+
+- **Slides for the QBR: yes, through Dana first,** so his deck and her exec readout tell the same story. → [CLIENT_REPLY](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/CLIENT_REPLY.md)
+- **A notebook cut by territory: no.** Territories are smaller than 80 sites, so one lost site would look like a crisis. A one-page regional summary instead, once Dana okays it.
+- **The patient-results risk goes to the account lead only.** About 60% of affected runs passed QC under the faulty curve fit. How it reaches Halvard's quality team is their call, not a line in a client document. → [ACCOUNT_NOTE](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/ACCOUNT_NOTE.md)
+
+## How the work ran
+
+- **KICKOFF before any code, CHECKIN at the midpoint.** Two independent reviews at the midpoint changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
+- **The data stays out of the repo, and so does any site-level table.** Aggregates only. → [.gitignore](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/.gitignore)
+- **The walkthrough notebook is exported to Markdown** so GitHub shows it reliably. → [walkthrough.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/notebooks/walkthrough.md)
+- **5:17 of the 6 hours.** → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
+
+## A situation from my own work
+
+- A formative study on a new instrument, with the QC analysts who would run it. They saw the problems first.
+- The project sponsor said the analysts did not know what they were talking about, and pushed back on acting on it.
+- Leadership sided with Product, and the planned orchestration platform was judged too risky.
+- Differently: take the evidence to the person who owns the decision, sooner. Here, that is why the patient-results risk goes to the account lead and Marcus's asks go through Dana.
