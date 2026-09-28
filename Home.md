@@ -27,12 +27,12 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 
 ## The effect and its size
 
+- **The normal range, the way a QC lab reads it.** HX-200 IA-Panel-3 on other firmware: about 3% a week, one standard deviation of 1.0 point, never above 5.1% in 53 weeks. The upper limit at three standard deviations is 6.2%. All 35 weeks on 4.1.0 and 4.1.1 were above it, at 38% on average. A site runs a median of 6 QC runs per assay in 90 days, too few for its own range. → [ia3_weekly_range.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/ia3_weekly_range.csv), [stats.json](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
 - **Exposure is what a site ran, not its QC rate.** A site that ran IA-Panel-3 on an HX-200 on 4.1.0 or 4.1.1 in its window counts as exposed. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541820)
-- **25.7% against 10.8%.** With region, segment, tier and run volume held equal, 2.3 times the odds, p = 0.005. → [regression_main.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/regression_main.csv)
+- **25.7% against 10.8%.** With region, segment, tier and run volume held equal, 2.3 times the odds, p = 0.005. → [regression_exposure_no_mediators.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/regression_exposure_no_mediators.csv)
 - **App use and tickets stay out of the main model.** Both sit on the path from a QC failure to a lost renewal. The gap holds inside each third of app use (pooled odds 1.8, p = 0.04). → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541823), [churn_by_exposure_and_app_use.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/churn_by_exposure_and_app_use.csv)
 - **The cost is priced three ways.** About 20 more lost sites than normal, worth $125,000 to $135,000 in ARR depending on which sites you price them at. → [stats.json, excess_arr_range](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
 - **Normal churn is an estimate.** 10.8% from the 295 unexposed sites, likely 8% to 15%, from one renewal cycle. → [churn_vs_baseline_limits.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/churn_vs_baseline_limits.csv)
-- **A QC threshold works where a straight line did not.** Sites above 5% QC failure churned at 23% against 12%. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541827)
 
 ## Where it hurt
 
@@ -44,6 +44,7 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 
 ## What to build
 
+- **First, the renewals.** 106 sites that ran the affected firmware are still customers, five on notice, and 49 HX-200s still listed 4.1.0 at the extract date. In week one, Customer Success gets that list with renewal dates, so Halvard can upgrade those instruments and call each site before it renews. → [PROPOSAL](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/PROPOSAL.md)
 - **QC alerting belongs in every tier.** The defect was Halvard's to catch, so the warning cannot depend on what a site pays. A Plus-only alert would also have missed 28 of the 35 lost sites, and only 5 of the 35 filed a QC ticket before deciding. → [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md), [PROPOSAL](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/PROPOSAL.md)
 - **The fleet QC view comes first.** Failure rate by firmware, model and assay, rolling 7 days. Backtested on last year's data it flags 4.1.0 10 days after release, and it holds the flag on 390 of the 399 days the defect was live. → [BACKLOG_001](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/BACKLOG_001.md), [monitor_backtest_flags.csv](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/tables/monitor_backtest_flags.csv)
 - **The flag rules are sensitive on purpose.** Under 10 runs, any failure flags. No p-values in the rules. About 4 other flags a week is the price, and the pull request lists them. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541830)
@@ -52,7 +53,7 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 ## Marcus's two asks
 
 - **Slides for the QBR: yes, through Dana first,** so his deck and her exec readout tell the same story. → [CLIENT_REPLY](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/CLIENT_REPLY.md)
-- **A notebook cut by territory: no.** Territories are smaller than 80 sites, so one lost site would look like a crisis. A one-page regional summary instead, once Dana okays it.
+- **The notebook for Sales: no.** It runs on site-level data, its tables are easy to misread, and the extracts have no territory field. A one-page regional summary instead, once Dana okays it, and the renewal list goes to Customer Success.
 - **The patient-results risk goes to the account lead only.** About 60% of affected runs passed QC under the faulty curve fit. How it reaches Halvard's quality team is their call, not a line in a client document. → [ACCOUNT_NOTE](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/ACCOUNT_NOTE.md)
 
 ## How the work ran
@@ -60,7 +61,7 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 - **Two independent reviews at the midpoint.** They changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
 - **The data stays out of the repo, and so does any site-level table.** Aggregates only. → [.gitignore](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/.gitignore)
 - **The walkthrough notebook is exported to Markdown** so GitHub shows it reliably. → [walkthrough.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/notebooks/walkthrough.md)
-- **5:17 in total.** → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
+- **5:32 in total,** including a refinement session after an outside review. → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
 
 ## A situation from my own work
 
