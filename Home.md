@@ -58,12 +58,12 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 - **The notebook for Sales: only after a walkthrough.** Its site-level tables are easy to misread, and the extracts have no territory field. I'd prefer a one-page regional summary that shows what's real statistically, once Dana okays it. The renewal list goes to Customer Success.
 - **The patient-results risk goes to the account lead only.** About 60% of affected runs passed QC under the faulty curve fit. How it reaches Halvard's quality team is their call, not a line in a client document. → [ACCOUNT_NOTE](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/ACCOUNT_NOTE.md)
 
-## The work took 5:32 on the clock and about 7:25 in all, and no raw or site-level data went into the repo
+## The work took 5:32 on the clock, and no raw or site-level data went into the repo
 
 - **Two independent reviews at the midpoint.** They changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
 - **The data stays out of the repo, and so does any site-level table.** Aggregates only. → [.gitignore](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/.gitignore)
 - **The walkthrough notebook is exported to Markdown** so GitHub shows it reliably. → [walkthrough.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/notebooks/walkthrough.md)
-- **5:32 on the clock, about 7:25 in all.** The refinements after outside reviews went past the 6-hour limit, and the README lists each one. The invoice covers the 5:32. → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
+- **5:32 on the clock.** About 1:50 of refinements after outside reviews came after the clock stopped, which goes past the 6-hour limit, and the README lists each one. The invoice covers the 5:32. → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
 
 ## In my own work, the analysts who would run the instrument saw the problems first, and the sponsor pushed back
 
