@@ -1,17 +1,19 @@
 # The decisions
 
-The walkthrough video follows this page. Each line is a call I made and where the evidence is. The submission is [PR #1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1).
+Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1)
 
 ## What counts
 
-- **Lost means `churned`.** Nine sites on notice have not reached their renewal, so they are reported apart. Five of the nine ran the affected firmware. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541824), [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md)
-- **90 days before each site's decision.** Halvard pulled a year. Each site is measured over the same window, so nothing after its decision leaks in. 65 sites with less history are outside the 431. → [README, data handling](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#how-the-data-was-handled), [site_renewal.sql](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541808)
+- **The nine `notice` sites are reported apart, not counted as lost.** Five of the nine ran the affected firmware. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541824), [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md)
+- **Each site is measured in the 90 days before its renewal decision.** Nothing after the decision counts, because it cannot have caused the decision. Every site gets the same length of time, so a site is not more likely to count as exposed only because it has more history.
+- **Why 90 days.** 287 of the 431 sites decided in January to March 2026. 90 days before a January decision starts in October, inside the extract. A 6-month window starts before the extract for every Q1 decision. A shorter window sees less of each site's time on 4.1.0.
+- **65 sites decided before 30 November 2025,** so they have less than 90 days of data. 43 of them decided before 4.1.0 shipped, so they could not have run it. The runs outside each site's window still count everywhere else: the firmware tests, the tickets and the backtest use the full year. → [README, data handling](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#how-the-data-was-handled), [site_renewal.sql](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541808)
 - **1,561 duplicate runs, one copy kept.** Each pair is identical in all nine columns. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541803), [checks.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/checks.md)
-- **QC rates use firmware 4.0.0 and later.** The data dictionary says older firmware logged a skipped QC step as a fail. The older runs stay in the data and out of the rates. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541812)
+- **QC rates use firmware 4.0.0 and later,** because of the dictionary note on `skipped`. The older runs stay in the data and out of the rates. → [PR comment](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1#discussion_r4117541812)
 
 ## Firmware, not a bad lot
 
-- **My first suspect was a control lot.** The pack has no lot numbers, so the test uses the one thing a lot problem must follow: calendar time. → [analysis.py, Part A](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/src/analysis.py)
+- **My first suspect was a control lot.** With no lot numbers, the test uses the one thing a lot problem must follow: calendar time. → [analysis.py, Part A](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/src/analysis.py)
 - **Three tests, one answer.** Adding the calendar month to a model that already has firmware changes nothing (p = 0.91). Affected and unaffected instruments in the same weeks differ. Each instrument's failures start when it installs 4.1.0 and stop when it installs 4.1.2, whatever the date: 27% before, 4% after, across 361 instruments. → [lot_test_event_time.png](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/figures/lot_test_event_time.png), [stats.json](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/output/stats.json)
 - **Only the HX-200.** The HX-200 Plus ran IA-Panel-3 at about 4% on the same firmware, so release testing most likely missed that one combination. → [FINDINGS](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/FINDINGS.md)
 
@@ -55,10 +57,10 @@ The walkthrough video follows this page. Each line is a call I made and where th
 
 ## How the work ran
 
-- **KICKOFF before any code, CHECKIN at the midpoint.** Two independent reviews at the midpoint changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
+- **Two independent reviews at the midpoint.** They changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
 - **The data stays out of the repo, and so does any site-level table.** Aggregates only. → [.gitignore](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/.gitignore)
 - **The walkthrough notebook is exported to Markdown** so GitHub shows it reliably. → [walkthrough.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/notebooks/walkthrough.md)
-- **5:17 of the 6 hours.** → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
+- **5:17 in total.** → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
 
 ## A situation from my own work
 
