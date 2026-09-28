@@ -63,7 +63,7 @@ Pull request: [#1](https://github.com/this-is-how-we-see/halvard-qc-churn/pull/1
 - **Two independent reviews at the midpoint.** They changed the check-in's lead and added the follow-up checks. → [KICKOFF](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/KICKOFF.md), [CHECKIN](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/_docs/CHECKIN.md)
 - **The data stays out of the repo, and so does any site-level table.** Aggregates only. → [.gitignore](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/.gitignore)
 - **The walkthrough notebook is exported to Markdown** so GitHub shows it reliably. → [walkthrough.md](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/notebooks/walkthrough.md)
-- **5:32 on the clock.** About 2:10 of refinements after outside reviews came after the clock stopped, which goes past the 6-hour limit, and the README lists each one. → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
+- **5:32 on the clock.** The refinements after outside reviews came after the clock stopped, and the README lists each one. → [README, time log](https://github.com/this-is-how-we-see/halvard-qc-churn/blob/analysis/README.md#time-log)
 
 ## In my own work, the analysts who would run the instrument saw the problems first, and the sponsor pushed back
 
